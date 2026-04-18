@@ -74,6 +74,7 @@ Views (SwiftUI) → GameViewModel → GameEngine (纯逻辑)
 - 部署目标建议 **iOS 17+**（`@Observable` 等）；若需 iOS 16，ViewModel 改用 `ObservableObject`。
 - 模板中的 SwiftData `Item` 与 2048 无关：接入游戏后可移除或保留占位，**棋盘状态不必用 SwiftData**（除非做「存档续玩」）。
 - **任务完成前自检**：每完成一项开发任务，须在标记为「完成」前自行反思当前实现是否偏离设计预期（技术方案、视觉稿、任务备注范围）；确认无不可接受偏离后再勾选任务并更新 `TASKS.md` 进度。细则见 `TASKS.md`「开发规范」。
+- **注释**：默认读者有 OC 基础；注释侧重 Swift/SwiftUI 与 OC 的差异及非显然设计，**避免过度注释**。细则见 `TASKS.md`「注释说明」。
 
 ---
 

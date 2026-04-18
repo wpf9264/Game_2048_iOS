@@ -2,7 +2,7 @@
 //  Game_2048Tests.swift
 //  Game_2048Tests
 //
-//  Created by   三木 on 2026/4/18.
+//  Swift Testing：`@Test` + `#expect`；`@testable` 以测试 internal 符号。
 //
 
 import Testing
@@ -21,6 +21,7 @@ struct Game_2048Tests {
         }
     }
 
+    /// 行主序：第 1 行第 2 列 → 下标 6。
     @Test func boardSubscriptMatchesRowMajorCells() {
         var board = Board()
         board[1, 2] = 8

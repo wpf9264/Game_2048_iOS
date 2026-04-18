@@ -2,17 +2,17 @@
 //  Board.swift
 //  Game_2048
 //
+//  4×4 棋盘状态；纯数据，合并/移动规则在 GameEngine。
+//
 
 import Foundation
 
-/// 4×4 棋盘，内部为 **16 个槽位的一维数组**（行主序）。
-///
-/// 下标约定：`index = row * 4 + col`，`row`、`col` 均为 0…3；`(0,0)` 为左上角，与常见 UI 坐标一致。
+/// 行主序一维数组 16 格；`(row,col)` 与 `cells[row*4+col]` 对应，(0,0) 为左上。
 struct Board: Equatable, Sendable {
     static let size: Int = 4
     static let cellCount: Int = size * size
 
-    /// 每个元素为 `nil` 表示空槽，否则为 2 的幂（游戏中为 2、4、8…）。
+    /// `nil` 为空格；非空为盘面数字（2 的幂）。
     var cells: [Int?]
 
     init(cells: [Int?]) {
@@ -20,14 +20,12 @@ struct Board: Equatable, Sendable {
         self.cells = cells
     }
 
-    /// 全空棋盘。
     init() {
         self.cells = Array(repeating: nil, count: Self.cellCount)
     }
 
     // MARK: - 线性下标 ↔ 行列
 
-    /// 行、列（0…3）转为行主序下标。
     static func index(row: Int, col: Int) -> Int {
         precondition((0..<size).contains(row), "row out of range")
         precondition((0..<size).contains(col), "col out of range")
