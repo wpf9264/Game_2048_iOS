@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>2048 · 游戏风视觉稿（含 iPad）</title>
+  <style>
+    :root {
+      --bg-deep: #0d1117;
+      --bg-mid: #161b33;
+      --glow-cyan: #3ee8ff;
+      --glow-magenta: #ff3d9a;
+      --glow-gold: #ffd76a;
+      --board: #8f7a66;
+      --cell-empty: rgba(238, 228, 218, 0.22);
+      --text-primary: #f4f7ff;
+      --text-muted: rgba(244, 247, 255, 0.62);
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --tile-2: #eee4da;
+      --tile-4: #ede0c8;
+      --tile-8: #f2b179;
+      --tile-16: #f59563;
+      --tile-32: #f67c5f;
+      --tile-64: #f65e3b;
+      --tile-128: #edcf72;
+      --tile-256: #edcc61;
+      --tile-512: #edc850;
+      --tile-1024: #edc53f;
+      --tile-2048: #edc22e;
+      --tile-text-dark: #4a4038;
+      --tile-text-light: #fffaf2;
+      --board-max: min(92vw, 560px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+        "PingFang SC", "Helvetica Neue", sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      color: var(--text-primary);
+      background: radial-gradient(120% 80% at 50% -10%, rgba(62, 232, 255, 0.18), transparent 55%),
+        radial-gradient(90% 60% at 100% 20%, rgba(255, 61, 154, 0.14), transparent 50%),
+        radial-gradient(80% 50% at 0% 80%, rgba(255, 215, 106, 0.08), transparent 45%),
+        linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 45%, #0a0e18 100%);
+      background-attachment: fixed;
+    }
+
+    /* 轻网格纹理 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 14px) env(safe-area-inset-right, 20px)
+        env(safe-area-inset-bottom, 28px) env(safe-area-inset-left, 20px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 默认：手机单列 */
+    .layout {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 20px;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(62, 232, 255, 0.2), rgba(255, 61, 154, 0.15));
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 3.25rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      background: linear-gradient(120deg, #fff 10%, var(--glow-cyan) 45%, var(--glow-gold) 85%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 24px rgba(62, 232, 255, 0.25));
+    }
+
+    .subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--glow-magenta);
+      text-shadow: 0 0 20px rgba(255, 61, 154, 0.45);
+      margin-top: 6px;
+    }
+
+    .scores {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .score-pill {
+      min-width: 78px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25));
+      border: 1px solid rgba(255, 215, 106, 0.35);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset, 0 8px 28px rgba(0, 0, 0, 0.35),
+        0 0 32px rgba(255, 215, 106, 0.12);
+    }
+
+    .score-pill .label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .score-pill .value {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--glow-gold);
+      text-shadow: 0 0 18px rgba(255, 215, 106, 0.35);
+    }
+
+    .intro {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 42em;
+    }
+
+    .intro strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 15px 18px;
+      cursor: default;
+      font-family: inherit;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary {
+      color: #0a0e18;
+      background: linear-gradient(180deg, #fff6d0 0%, var(--glow-gold) 40%, #e8a317 100%);
+      box-shadow: 0 10px 32px rgba(255, 215, 106, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-secondary {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .board-wrap {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+        0 0 80px rgba(62, 232, 255, 0.08);
+      width: 100%;
+      max-width: var(--board-max);
+      margin-inline: auto;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 2vw, 14px);
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #9d8874 0%, var(--board) 50%, #6e5d4f 100%);
+      border-radius: var(--radius-md);
+      padding: clamp(8px, 2vw, 14px);
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .cell {
+      border-radius: var(--radius-sm);
+      background: var(--cell-empty);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 5.2vmin, 2.1rem);
+      line-height: 1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .cell.tile {
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .cell.t2 { background: linear-gradient(180deg, #fff8f0 0%, var(--tile-2) 100%); color: var(--tile-text-dark); }
+    .cell.t4 { background: linear-gradient(180deg, #fff4e4 0%, var(--tile-4) 100%); color: var(--tile-text-dark); }
+    .cell.t8 { background: linear-gradient(180deg, #ffc49a 0%, var(--tile-8) 100%); color: var(--tile-text-light); }
+    .cell.t16 { background: linear-gradient(180deg, #ff9f78 0%, var(--tile-16) 100%); color: var(--tile-text-light); }
+    .cell.t32 { background: linear-gradient(180deg, #ff8a6a 0%, var(--tile-32) 100%); color: var(--tile-text-light); }
+    .cell.t64 { background: linear-gradient(180deg, #ff6a42 0%, var(--tile-64) 100%); color: var(--tile-text-light); }
+    .cell.t128 { background: linear-gradient(180deg, #ffe89a 0%, var(--tile-128) 100%); color: var(--tile-text-dark); }
+    .cell.t256 { background: linear-gradient(180deg, #ffe066 0%, var(--tile-256) 100%); color: var(--tile-text-dark); }
+    .cell.t512 { background: linear-gradient(180deg, #ffd84a 0%, var(--tile-512) 100%); color: var(--tile-text-dark); }
+    .cell.t1024 { background: linear-gradient(180deg, #ffd12e 0%, var(--tile-1024) 100%); color: var(--tile-text-light); }
+    .cell.t2048 { background: linear-gradient(180deg, #ffc800 0%, var(--tile-2048) 100%); color: var(--tile-text-light);
+      box-shadow: 0 6px 18px rgba(255, 200, 0, 0.55), 0 0 28px rgba(255, 215, 106, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .cell.t8, .cell.t16, .cell.t32, .cell.t64 { font-size: clamp(1.05rem, 4.8vmin, 1.85rem); }
+    .cell.t128, .cell.t256, .cell.t512 { font-size: clamp(0.95rem, 4.2vmin, 1.65rem); }
+    .cell.t1024, .cell.t2048 { font-size: clamp(0.78rem, 3.6vmin, 1.45rem); }
+
+    .board-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* iPad 竖屏：更宽内容区，棋盘略放大 */
+    @media (min-width: 768px) {
+      :root {
+        --board-max: min(72vmin, 580px);
+      }
+
+      .shell {
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+      }
+
+      .layout {
+        gap: 24px;
+      }
+
+      .intro {
+        font-size: 16px;
+      }
+    }
+
+    /* iPad 横屏 / 大屏：左右分栏，棋盘居右放大 */
+    @media (min-width: 900px) {
+      :root {
+        --board-max: min(62vmin, 640px);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        align-items: center;
+        gap: 32px 40px;
+        flex: 1;
+      }
+
+      .panel {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+      }
+
+      .board-area {
+        grid-column: 2;
+        grid-row: 1;
+        align-items: center;
+        justify-content: center;
+      }
+
+      footer {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .title-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .scores {
+        width: 100%;
+        max-width: 340px;
+      }
+
+      .actions {
+        max-width: 340px;
+      }
+
+      .btn {
+        flex: 1;
+      }
+    }
+
+    /* 超宽屏：避免棋盘无限变大，内容区居中收紧 */
+    @media (min-width: 1200px) {
+      :root {
+        --board-max: 600px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="status-bar" aria-hidden="true"></div>
+
+    <div class="layout">
+      <header class="panel">
+        <span class="badge">视觉稿 · 游戏风 · 自适应 iPad</span>
+        <div class="title-row">
+          <div>
+            <h1>2048</h1>
+            <p class="subtitle">合并 · 升级 · 冲榜</p>
+          </div>
+          <div class="scores">
+            <div class="score-pill">
+              <div class="label">分数</div>
+              <div class="value">248</div>
+            </div>
+            <div class="score-pill">
+              <div class="label">最佳</div>
+              <div class="value">1024</div>
+            </div>
+          </div>
+        </div>
+        <p class="intro">
+          滑动合并相同数字，目标是得到 <strong>2048</strong>。深色霓虹场域 + 金色 HUD 为游戏向气质；宽屏时左右分栏，竖屏仍为单列。
+        </p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" disabled>新游戏</button>
+          <button type="button" class="btn btn-secondary" disabled>撤销</button>
+        </div>
+      </header>
+
+      <div class="board-area">
+        <div class="board-wrap">
+          <div class="board" aria-label="示例棋盘">
+            <div class="cell t2 tile">2</div>
+            <div class="cell"></div>
+            <div class="cell"></div>
+            <div class="cell t4 tile">4</div>
+
+            <div class="cell"></div>
+            <div class="cell t8 tile">8</div>
+            <div class="cell t16 tile">16</div>
+            <div class="cell"></div>
+
+            <div class="cell t32 tile">32</div>
+            <div class="cell"></div>
+            <div class="cell t64 tile">64</div>
+            <div class="cell t128 tile">128</div>
+
+            <div class="cell t256 tile">256</div>
+            <div class="cell t512 tile">512</div>
+            <div class="cell t1024 tile">1024</div>
+            <div class="cell t2048 tile">2048</div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        iPhone：单列；iPad 竖屏：棋盘加宽；宽度 ≥900px（典型 iPad 横屏）：左侧信息栏 + 右侧大棋盘。可在 Safari 中切换设备与横竖屏预览。
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
