@@ -240,18 +240,12 @@ struct iPadLayoutView: View {
                 Spacer()
 
                 // 右侧棋盘区域
-                VStack {
-                    Spacer()
-                    // 棋盘视图
-                    BoardView(
-                        board: viewModel.board,
-                        previousBoard: viewModel.previousBoard,
-                        direction: viewModel.lastDirection
-                    ) { direction in
-                        // 处理滑动方向
-                        viewModel.move(direction: direction)
-                    }
-                    Spacer()
+                BoardView(
+                    board: viewModel.board,
+                    previousBoard: viewModel.previousBoard,
+                    direction: viewModel.lastDirection
+                ) { direction in
+                    viewModel.move(direction: direction)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.trailing, 40)

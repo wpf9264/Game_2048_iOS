@@ -72,6 +72,8 @@ struct BoardView: View {
             }
             // 设置 ZStack 的尺寸为正方形
             .frame(width: boardSize, height: boardSize)
+            // 使棋盘在可用空间内居中
+            .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
             // .gesture() 附加手势识别器
             .gesture(
                 // DragGesture：拖拽手势，用于识别用户的滑动方向
