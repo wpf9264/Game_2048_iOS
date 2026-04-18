@@ -10,8 +10,26 @@ import Testing
 
 struct Game_2048Tests {
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+    @Test func boardLinearIndexRoundTrip() {
+        let board = Board()
+        for row in 0..<Board.size {
+            for col in 0..<Board.size {
+                let linear = Board.index(row: row, col: col)
+                #expect(board.row(of: linear) == row)
+                #expect(board.column(of: linear) == col)
+            }
+        }
+    }
+
+    @Test func boardSubscriptMatchesRowMajorCells() {
+        var board = Board()
+        board[1, 2] = 8
+        #expect(board.cells[6] == 8)
+        #expect(board[1, 2] == 8)
+    }
+
+    @Test func directionIsIterable() {
+        #expect(Direction.allCases.count == 4)
     }
 
 }
