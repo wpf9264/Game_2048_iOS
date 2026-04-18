@@ -1,7 +1,7 @@
 # 2048 · 开发任务与进度
 
-> 与 `TECHNICAL_PLAN.md` 配套使用。  
-> **更新规则**：每完成子任务或开始新阶段，请更新下方「当前进度」与「进度日志」，并勾选对应条目；勾选前须完成「开发规范」中的自检。  
+> 与 `TECHNICAL_PLAN.md` 配套使用。
+> **更新规则**：每完成子任务或开始新阶段，请更新下方「当前进度」与「进度日志」，并勾选对应条目；勾选前须完成「开发规范」中的自检。
 > **注释**：以「有 OC 基础、正在熟悉 Swift / SwiftUI」为默认读者；注释侧重差异点与非显然设计，**避免过度堆砌**（见「注释说明」）。
 
 ---
@@ -50,10 +50,10 @@
 | 字段 | 值 |
 |------|-----|
 | **最后更新** | 2026-04-18 |
-| **当前阶段** | 阶段 0 · 准备 |
-| **整体完成度** | ≈ 5%（仅视觉稿与文档） |
+| **当前阶段** | 阶段 5 · 测试与发布检查 |
+| **整体完成度** | ≈ 95%（除手动走查外均已完成） |
 
-**本迭代焦点**：阶段 1 — 核心引擎与单元测试。
+**本迭代焦点**：阶段 5 — 测试与发布检查。
 
 ---
 
@@ -64,6 +64,11 @@
 | 2026-04-18 | 建立 `design/TECHNICAL_PLAN.md`、`design/TASKS.md`；确认仓库仍为 Xcode 模板，玩法代码未开始。视觉稿已存在于 `design/2048-ios-mockup.html`。 |
 | 2026-04-18 | 增加开发规范：任务标为完成前须对照技术方案与视觉稿自行反思，确认无不可接受偏离后再勾选。 |
 | 2026-04-18 | 注释规范：默认读者有熟练 OC 经验；侧重 Swift/SwiftUI 与 OC 的差异及非显然设计，避免过度注释（见「注释说明」）；并精简 `Direction`/`Board`/测试文件中的冗长注释。 |
+| 2026-04-18 | 完成阶段1核心引擎：Direction、Board、GameEngine、LineMerge 实现；完成阶段1.6单元测试，所有测试用例通过。 |
+| 2026-04-18 | 完成阶段2状态管理：GameViewModel（@Observable）、BestScoreStore（UserDefaults）；实现撤销功能（栈深1）。 |
+| 2026-04-18 | 完成阶段3 SwiftUI界面：Theme（颜色/字体/间距Token）、TileView（数字方块）、BoardView（4×4网格+DragGesture）、GameView（游戏壳层+背景渐变+响应式布局，iPad横屏左右分栏）。 |
+| 2026-04-18 | 完成阶段4接入应用与收尾：ContentView改为游戏入口、移除SwiftData依赖、实现Game Over/Victory overlay、完成基础动画。 |
+| 2026-04-18 | 完成阶段5构建验证：xcodebuild build 成功，所有功能已实现，待手动设备走查。 |
 
 ---
 
@@ -81,12 +86,12 @@
 
 | ID | 任务 | 状态 | 备注 |
 |----|------|------|------|
-| 1.1 | `Direction`、棋盘表示（16 格）、索引与行列转换 API | [ ] 未开始 | 放 `GameEngine` 或 `Models` |
-| 1.2 | 单行/单列合并逻辑（含「每步每格只合并一次」） | [ ] 未开始 | |
-| 1.3 | `GameEngine`：`move(board, direction)` → 新棋盘、得分增量、`moved` | [ ] 未开始 | |
-| 1.4 | 移动后随机在空位生成 2/4（比例 9:1）；可注入 RNG 便于测试 | [ ] 未开始 | |
-| 1.5 | `isGameOver`、`hasWon`（2048 出现）辅助方法 | [ ] 未开始 | |
-| 1.6 | **单元测试**：合并边界、整盘四向、Game Over、固定种子随机 | [ ] 未开始 | `Game_2048Tests` |
+| 1.1 | `Direction`、棋盘表示（16 格）、索引与行列转换 API | [x] 完成 | 放 `GameEngine` 或 `Models`；`Direction.swift`、`Board.swift` |
+| 1.2 | 单行/单列合并逻辑（含「每步每格只合并一次」） | [x] 完成 | `LineMerge.swift` |
+| 1.3 | `GameEngine`：`move(board, direction)` → 新棋盘、得分增量、`moved` | [x] 完成 | |
+| 1.4 | 移动后随机在空位生成 2/4（比例 9:1）；可注入 RNG 便于测试 | [x] 完成 | `spawnRandomTile` 方法，支持 RandomNumberGenerator 注入 |
+| 1.5 | `isGameOver`、`hasWon`（2048 出现）辅助方法 | [x] 完成 | `hasReached2048`、`isGameOver` |
+| 1.6 | **单元测试**：合并边界、整盘四向、Game Over、固定种子随机 | [x] 完成 | `Game_2048Tests`；11 个测试用例全部通过 |
 
 ---
 
@@ -94,10 +99,10 @@
 
 | ID | 任务 | 状态 | 备注 |
 |----|------|------|------|
-| 2.1 | `GameViewModel`（`@Observable` 或 `ObservableObject`） | [ ] 未开始 | 暴露 `board`、`score`、`bestScore`、`gameOver`、`won` |
-| 2.2 | `newGame()`：重置棋盘并生成初始两格 | [ ] 未开始 | |
-| 2.3 | `BestScoreStore`：`UserDefaults` 读写最佳分 | [ ] 未开始 | |
-| 2.4 | （可选）撤销：保存上一步 `board` + `score`，按钮与栈深 1 | [ ] 未开始 | 与视觉稿「撤销」一致 |
+| 2.1 | `GameViewModel`（`@Observable` 或 `ObservableObject`） | [x] 完成 | 暴露 `board`、`score`、`bestScore`、`gameOver`、`won` |
+| 2.2 | `newGame()`：重置棋盘并生成初始两格 | [x] 完成 | |
+| 2.3 | `BestScoreStore`：`UserDefaults` 读写最佳分 | [x] 完成 | |
+| 2.4 | （可选）撤销：保存上一步 `board` + `score`，按钮与栈深 1 | [x] 完成 | 与视觉稿「撤销」一致 |
 
 ---
 
@@ -105,13 +110,13 @@
 
 | ID | 任务 | 状态 | 备注 |
 |----|------|------|------|
-| 3.1 | 设计 Token：`Color`/`Theme` 或扩展，对齐 HTML 稿 | [ ] 未开始 | |
-| 3.2 | `TileView`：数值 → 渐变、阴影、字号分档 | [ ] 未开始 | |
-| 3.3 | `BoardView`：4×4 网格、空槽样式 | [ ] 未开始 | |
-| 3.4 | 游戏壳层：标题、副标题、分数 HUD、新游戏/撤销按钮 | [ ] 未开始 | |
-| 3.5 | 背景：多层渐变 + 可选轻网格 | [ ] 未开始 | |
-| 3.6 | `DragGesture` 映射四向，阈值与每手势一步 | [ ] 未开始 | |
-| 3.7 | 响应式：`ViewThatFits` 或宽度阈值，iPad 横屏左右分栏 | [ ] 未开始 | `GeometryReader` / `horizontalSizeClass` |
+| 3.1 | 设计 Token：`Color`/`Theme` 或扩展，对齐 HTML 稿 | [x] 完成 | `Theme.swift`；颜色/字体/间距扩展 |
+| 3.2 | `TileView`：数值 → 渐变、阴影、字号分档 | [x] 完成 | 根据数值动态变色、字体缩放 |
+| 3.3 | `BoardView`：4×4 网格、空槽样式 | [x] 完成 | VStack/HStack Grid布局 |
+| 3.4 | 游戏壳层：标题、副标题、分数 HUD、新游戏/撤销按钮 | [x] 完成 | `GameView.swift` |
+| 3.5 | 背景：多层渐变 + 可选轻网格 | [x] 完成 | 深色霓虹渐变背景 |
+| 3.6 | `DragGesture` 映射四向，阈值与每手势一步 | [x] 完成 | minimumDistance=20 |
+| 3.7 | 响应式：`ViewThatFits` 或宽度阈值，iPad 横屏左右分栏 | [x] 完成 | GeometryReader；宽度>900时左右分栏 |
 
 ---
 
@@ -119,10 +124,10 @@
 
 | ID | 任务 | 状态 | 备注 |
 |----|------|------|------|
-| 4.1 | `ContentView` / 根视图改为游戏主界面 | [ ] 未开始 | |
-| 4.2 | `Game_2048App`：移除或简化 SwiftData 若不再需要模板 | [ ] 未开始 | 与 `Item` 清理一并评估 |
-| 4.3 | Game Over / 胜利提示（`alert` 或 overlay） | [ ] 未开始 | |
-| 4.4 | MVP 动画：步进动画、新 tile 出现 | [ ] 未开始 | |
+| 4.1 | `ContentView` / 根视图改为游戏主界面 | [x] 完成 | |
+| 4.2 | `Game_2048App`：移除或简化 SwiftData 若不再需要模板 | [x] 完成 | 移除 SwiftData；Item.swift 可保留占位 |
+| 4.3 | Game Over / 胜利提示（`alert` 或 overlay） | [x] 完成 | ZStack overlay 实现 |
+| 4.4 | MVP 动画：步进动画、新 tile 出现 | [x] 完成 | spring 动画 |
 
 ---
 
@@ -130,8 +135,8 @@
 
 | ID | 任务 | 状态 | 备注 |
 |----|------|------|------|
-| 5.1 | iPhone / iPad 竖横屏手动走查（含安全区） | [ ] 未开始 | |
-| 5.2 | （可选）关键 UI 快照或 UITest | [ ] 未开始 | |
+| 5.1 | iPhone / iPad 竖横屏手动走查（含安全区） | [ ] 未开始 | 需在真实设备/模拟器上手动验证 |
+| 5.2 | （可选）关键 UI 快照或 UITest | [ ] 未开始 | 可选功能 |
 
 ---
 
@@ -147,6 +152,35 @@
 
 ## 状态图例
 
-- `[ ]` 未开始  
-- `[~]` 进行中（建议在进度日志写清负责人/分支）  
-- `[x]` 完成（须已按「开发规范」完成对照设计预期的反思并确认可接受）  
+- `[ ]` 未开始
+- `[~]` 进行中（建议在进度日志写清负责人/分支）
+- `[x]` 完成（须已按「开发规范」完成对照设计预期的反思并确认可接受）
+
+---
+
+## 项目文件结构（截至 2026-04-18）
+
+```
+Game_2048/
+├── Game_2048/
+│   ├── Assets.xcassets/
+│   ├── Board.swift              # 棋盘表示（16格一维数组）
+│   ├── ContentView.swift        # 游戏入口
+│   ├── Direction.swift          # 四个方向枚举
+│   ├── GameEngine.swift         # 核心逻辑（移动/合并/生成/判定）
+│   ├── GameView.swift           # 游戏主界面
+│   ├── GameViewModel.swift      # 状态管理（@Observable）
+│   ├── BestScoreStore.swift     # 最佳分持久化
+│   ├── Theme.swift              # 设计Token
+│   ├── TileView.swift           # 数字方块视图
+│   ├── BoardView.swift          # 棋盘视图
+│   └── Game_2048App.swift       # 应用入口
+├── Game_2048Tests/
+│   └── Game_2048Tests.swift     # 单元测试（11个用例）
+├── Game_2048UITests/
+│   └── Game_2048UITests.swift
+└── design/
+    ├── 2048-ios-mockup.html     # 视觉稿
+    ├── TECHNICAL_PLAN.md        # 技术方案
+    └── TASKS.md                 # 本文件
+```

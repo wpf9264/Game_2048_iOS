@@ -2,60 +2,22 @@
 //  ContentView.swift
 //  Game_2048
 //
-//  Created by   三木 on 2026/4/18.
-//
+//  游戏主界面入口。
 
 import SwiftUI
-import SwiftData
 
+// ============ ContentView 结构体 ============
+// SwiftUI 应用的根视图
+// ContentView 通常作为 WindowGroup 的内容，是整个应用视图层级结构的根节点
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
-
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
-            }
-        }
+        // 直接返回 GameView 作为内容
+        // 这里可以看作是应用视图的入口点
+        GameView()
     }
 }
 
+// ============ Preview 预览 ============
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }

@@ -2,31 +2,27 @@
 //  Game_2048App.swift
 //  Game_2048
 //
-//  Created by   三木 on 2026/4/18.
-//
+//  应用入口。
 
 import SwiftUI
-import SwiftData
 
+// ============ @main 属性 ============
+// @main 是 Swift 5.3+ 引入的属性，标记应用的入口点
+// Swift 会自动调用标记了 @main 的结构体的 main() 方法启动应用
+// 取代了传统的 UIApplicationMain 或 NSApplicationMain
 @main
+// App 协议：SwiftUI 应用的根协议，所有 SwiftUI 应用都必须遵循此协议
 struct Game_2048App: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
-
+    // body 是 App 协议要求的计算属性
+    // 返回一个 Scene（场景）
     var body: some Scene {
+        // WindowGroup 是 Scene 的默认实现，用于创建主窗口
+        // 在 iOS/macOS 上，WindowGroup 创建一个或多个窗口
         WindowGroup {
+            // WindowGroup 的内容视图
+            // 这里使用 ContentView 作为根视图
+            // ContentView 会进一步加载 GameView 显示游戏界面
             ContentView()
         }
-        .modelContainer(sharedModelContainer)
     }
 }

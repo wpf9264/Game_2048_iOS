@@ -9,9 +9,9 @@
 
 | 项 | 说明 |
 |----|------|
-| 产品 | 单机 2048，iPhone + iPad，SwiftUI |
+| 产品 | 单机 2048，iPhone + iPad，SwiftUI，支持不同大小棋盘 |
 | 体验 | 深色霓虹场域、金色 HUD、毛玻璃棋盘、渐变数字块；宽屏左右分栏 |
-| 必做 | 完整玩法、当前分/最佳分、新游戏、安全区与响应式布局 |
+| 必做 | 完整玩法、当前分/最佳分、新游戏、安全区与响应式布局、支持不同大小棋盘 |
 | 可选 | 撤销一步、进阶动画、Game Center、主题切换 |
 
 ---
@@ -26,9 +26,9 @@ Views (SwiftUI) → GameViewModel → GameEngine (纯逻辑)
 
 | 层 | 职责 |
 |----|------|
-| **GameEngine** | 输入方向 → 新棋盘、是否移动、合并得分、是否可继续 / 胜利条件判断；无 UI、可单测 |
-| **GameViewModel** | 持有可观察状态；调 Engine；新游戏；（可选）撤销栈 |
-| **Views** | 布局、手势、动画绑定；不实现合并规则 |
+| **GameEngine** | 输入方向 → 新棋盘、是否移动、合并得分、是否可继续 / 胜利条件判断；无 UI、可单测；支持不同大小棋盘 |
+| **GameViewModel** | 持有可观察状态；调 Engine；新游戏；（可选）撤销栈；管理棋盘大小设置 |
+| **Views** | 布局、手势、动画绑定；不实现合并规则；支持不同大小棋盘的界面适配 |
 
 ---
 
@@ -36,13 +36,13 @@ Views (SwiftUI) → GameViewModel → GameEngine (纯逻辑)
 
 - **Token**：背景渐变、霓虹光、玻璃 `Material`、金色按钮渐变、各档位 `Tile` 渐变与阴影（色值对齐 HTML 稿）。
 - **断点**：紧凑宽度单列；`horizontalSizeClass == .regular` 且宽度 ≥ ~900pt 时左侧信息栏（约 300–380pt）+ 右侧棋盘（`maxWidth` ~600pt）。
-- **棋盘**：4×4 `Grid` / `LazyVGrid`；空槽与 `TileView` 分离；大数字 `minimumScaleFactor`。
+- **棋盘**：支持 4×4、5×5、6×6 等不同大小；使用动态布局，根据棋盘大小自动调整单元格大小；空槽与 `TileView` 分离；大数字 `minimumScaleFactor`。
 
 ---
 
 ## 4. 游戏逻辑要点
 
-- 棋盘：16 格 `[Int?]` 或 `[[Int?]]`，推荐一维 + 行列索引。
+- 棋盘：支持不同大小（4×4、5×5、6×6 等），使用一维数组 `[Int?]` 存储，通过行列索引访问。
 - 每步：四向之一 → 合并（每行/列每格每步最多合并一次）→ 若有移动则随机空位生成 2（90%）或 4（10%）。
 - 结束：无空位且四向均不可动；可选：出现 2048 时一次性胜利提示并可继续。
 
@@ -52,6 +52,7 @@ Views (SwiftUI) → GameViewModel → GameEngine (纯逻辑)
 
 - 当前分：内存。
 - 最佳分：`UserDefaults`，仅在新纪录时更新。
+- 棋盘大小设置：`UserDefaults`，保存用户的棋盘大小偏好。
 
 ---
 
@@ -86,6 +87,9 @@ Views (SwiftUI) → GameViewModel → GameEngine (纯逻辑)
 | 大数字溢出 | 字号分档 + `minimumScaleFactor` |
 | 毛玻璃性能 | 控制模糊区域；必要时降级为纯色+描边 |
 | 撤销与随机 | MVP 可不做撤销；若做则栈深 1 并同步恢复局面 |
+| 较大棋盘性能问题 | 优化算法，确保计算复杂度与棋盘大小成正比 |
+| 较大棋盘界面适配 | 实现自适应布局，根据屏幕尺寸和棋盘大小调整单元格大小 |
+| 游戏平衡性问题 | 根据棋盘大小调整游戏参数，确保不同大小的棋盘都有良好的游戏体验 |
 
 ---
 
@@ -95,3 +99,57 @@ Views (SwiftUI) → GameViewModel → GameEngine (纯逻辑)
 |------|------|
 | `design/2048-ios-mockup.html` | 视觉稿（浏览器预览） |
 | `design/TASKS.md` | 开发任务与进度 |
+| `Game_2048/技术方案-支持更高维度棋盘.md` | 支持不同大小棋盘的详细技术方案 |
+
+---
+
+## 11. 实现步骤
+
+### 11.1 步骤 1：修改 Board 结构体
+- 将 `size` 改为实例属性，默认值为 4
+- 添加 `cellCount` 实例属性，根据 `size` 计算
+- 实现两个初始化方法：默认大小和指定大小+初始值
+- 更新所有使用 `Board.size` 的方法，使用实例属性 `size`
+- 确保所有下标访问和边界检查都使用实例属性 `size`
+
+### 11.2 步骤 2：修改 LineMerge
+- 移除对 `Board.size` 的依赖，改为使用传入的 `line` 数组的长度
+- 确保合并逻辑适用于不同长度的行
+- 使用 `line.count` 作为判断条件和填充长度
+
+### 11.3 步骤 3：修改 GameEngine
+- 更新所有方法，使用传入的 `board` 实例的 `size` 属性
+- 确保移动、合并、随机落子等逻辑适用于不同大小的棋盘
+- 在 `spawnRandomTile` 中使用 `board.cellCount` 遍历所有单元格
+- 在 `isGameOver` 中检查所有方向的移动可能性
+
+### 11.4 步骤 4：修改 BoardView
+- 动态计算网格大小，基于 `board.size`
+- 使用 `ForEach` 动态生成网格，而不是硬编码 4x4
+- 确保单元格大小根据棋盘大小和屏幕尺寸自动调整
+- 使用 `GeometryReader` 获取可用空间，计算合适的单元格大小
+
+### 11.5 步骤 5：修改 GameViewModel
+- 添加 `boardSize` 属性，默认为 4
+- 在 `init` 方法中从 `BestScoreStore` 加载保存的棋盘大小
+- 在 `startNewGame` 方法中根据 `boardSize` 创建相应大小的棋盘
+- 实现 `setBoardSize` 方法，更新棋盘大小并保存到 `BestScoreStore`
+
+### 11.6 步骤 6：修改 BestScoreStore
+- 添加 `boardSizeKey` 常量，用于存储棋盘大小的键名
+- 实现 `loadBoardSize` 方法，从 UserDefaults 加载棋盘大小，默认值为 4
+- 实现 `saveBoardSize` 方法，将棋盘大小保存到 UserDefaults
+
+### 11.7 步骤 7：修改 GameView
+- 添加 `showBoardSizeSelector` 状态变量，控制棋盘大小选择器的显示
+- 实现 `boardSizeSelectorOverlay` 方法，创建棋盘大小选择界面
+- 在新游戏按钮和棋盘大小按钮点击时显示选择器
+- 提供 4x4、5x5、6x6 三种棋盘大小选项
+- 在胜利界面中也添加棋盘大小选择功能
+
+### 11.8 步骤 8：测试
+- 测试不同大小棋盘的游戏逻辑（4x4、5x5、6x6）
+- 测试界面适配在不同屏幕尺寸上的效果（iPhone、iPad）
+- 测试用户体验和游戏平衡性
+- 测试棋盘大小设置的保存和加载功能
+- 测试撤销功能在不同大小棋盘上的表现
